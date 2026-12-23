@@ -1,23 +1,52 @@
+import { useGame } from "./hooks/useGame";
+
+import { getEligibleMoves } from "./game/rules";
+
+import "./App.css";
+import { GameBoard } from "./components/board/GameBoard";
+import { PlayerPanel } from "./components/players/PlayerPanel";
+
 function App() {
+  const { state, dispatch } = useGame();
+
+  const eligibleMoves = getEligibleMoves(state);
+
   return (
-    <main>
-      <header>
-        <h1>Strategy Game</h1>
+    <main className="app">
+      <header className="app-header">
+        <h1>Ouri</h1>
+
+        <button
+          className="restart-button"
+          onClick={() => {
+            if (window.confirm("Restart the game?")) {
+              dispatch({ type: "RESTART" });
+            }
+          }}
+        >
+          Restart
+        </button>
       </header>
 
-      <section>
-        <h2>Player 1</h2>
-        <p>Score: 0</p>
-      </section>
+      <section className="game-container">
+        <div className="players-container">
+          <PlayerPanel player={state.players[1]} isCurrent={state.currentPlayer === 1 && state.status === "playing"} />
 
-      <section>
-        <h2>Game Board</h2>
-        <p>Your board will go here.</p>
-      </section>
+          <PlayerPanel player={state.players[2]} isCurrent={state.currentPlayer === 2 && state.status === "playing"} />
+        </div>
 
-      <section>
-        <h2>Player 2</h2>
-        <p>Score: 0</p>
+        <GameBoard
+          board={state.board}
+          eligibleMoves={eligibleMoves}
+          onPlay={(index: number) =>
+            dispatch({
+              type: "PLAY_HOLE",
+              holeIndex: index,
+            })
+          }
+        />
+
+        {state.status === "finished" && <div className="game-result">Player {state.winner} wins!</div>}
       </section>
     </main>
   );
